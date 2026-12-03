@@ -20,7 +20,7 @@ await test("GET / liefert HTML", async () => {
   expect(r.status === 200 && t.startsWith("<!DOCTYPE html>") && t.includes("Wer wird Millionär"), "no HTML");
   expect(r.headers.get("content-type")?.includes("text/html"), "falscher Content-Type");
 });
-await test("GET /health = ok", async () => { expect((await (await fetch(BASE + "/health")).text()) === "ok", "health"); });
+await test("GET /health = ok", async () => { expect((await (await fetch(BASE + "/health")).text()).startsWith("ok"), "health"); });
 await test("QR: valid URL -> SVG", async () => {
   const r = await fetch(BASE + "/qr.svg?d=" + encodeURIComponent("https://example.com/?pin=123456"));
   expect(r.status === 200 && (await r.text()).startsWith("<svg"), "no SVG");

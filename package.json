@@ -1,19 +1,16 @@
 {
   "name": "wer-wird-millionaer-deutsch",
-  "version": "1.0.0",
-  "description": "\"Wer wird Millionär?\"-style German quiz for learners: solo play and Kahoot-like multiplayer for the classroom projector",
+  "version": "2.0.0",
+  "description": "\"Wer wird Millionär?\"-style German quiz for learners: solo play and classroom multiplayer (individual or collective voting) for the projector",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "python3 build.py",
-    "start": "PORT=${PORT:-3460} bun dist/server.ts",
-    "test": "bun tests/protocol.test.ts && bun tests/time.test.ts && bun tests/load.test.ts",
-    "test:protocol": "bun tests/protocol.test.ts",
-    "test:time": "bun tests/time.test.ts",
-    "test:load": "bun tests/load.test.ts",
-    "test:freeze": "bun tests/freeze.test.ts",
-    "test:e2e": "python3 tests/e2e.py",
-    "test:ui": "python3 tests/ui_render.py"
+    "start": "bun dist/server.ts",
+    "dev": "python3 build.py && PORT=${PORT:-3460} bun dist/server.ts",
+    "test": "bun tests/unit.test.ts && bun tests/protocol.test.ts && bun tests/classroom.test.ts && bun tests/time.test.ts && bun tests/load.test.ts",
+    "test:browser": "python3 tests/e2e.py && python3 tests/solo.py && python3 tests/ui_render.py",
+    "test:all": "bash tests/run-all.sh"
   },
   "dependencies": {
     "qrcode": "^1.5.4"

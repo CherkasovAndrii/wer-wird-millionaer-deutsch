@@ -57,9 +57,11 @@ await test("Full game: 80 players × 10 questions with random answer times (0–
   }
   const fin = await h.waitState("final");
   expect(fin.board.length === 80, "final incomplete");
-  for (let k = 1; k < 80; k++) expect(fin.board[k - 1].score >= fin.board[k].score, "Rangliste unsortiert");
-  const ranks = await Promise.all(ps.map(p => p.waitState("final").then(s => s.rank)));
-  expect(new Set(ranks).size === 80, "ranks duplicated/missing");
+  for (let k = 1; k < 80; k++) expect(fin.board[k - 1].score >= fin.board[k].score, "leaderboard not sorted");
+  // competition ranking: a player's place = 1 + number of players with a higher score (ties share a place)
+  const finals = await Promise.all(ps.map(p => p.waitState("final")));
+  const scores = finals.map(s => s.score);
+  expect(finals.every(s => s.rank === 1 + scores.filter(x => x > s.score).length), "ranks do not match the scores");
   report.push(`Full game 80×10: reveal p95 ${pct(lat, 95)} ms, max ${pct(lat, 100)} ms; RAM ${await rss()}`);
   h.send({ t: "close" }); ps.forEach(p => p.close()); h.close();
 });

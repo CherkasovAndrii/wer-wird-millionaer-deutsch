@@ -19,7 +19,7 @@ for (const t of [15, 30, 45, 60, 90]) {
   await test(`time=${t} s -> every question gets ${t} s, lobby shows it`, async () => {
     const { h, q, lobby } = await room(t);
     expect(q.limitMs === t * 1000, "limitMs " + q.limitMs);
-    expect(lobby.time === t, "lobby.time " + lobby.time);
+    expect(lobby.settings.timing === "fixed" && lobby.settings.seconds === t, "lobby settings " + JSON.stringify(lobby.settings));
     h.send({ t: "close" });
   });
 }
@@ -27,7 +27,7 @@ for (const t of [15, 30, 45, 60, 90]) {
 await test("Invalid values (0, undefined, 5, \"30\", -1, 1e9, null, {}, 31) fall back to auto", async () => {
   for (const t of [0, undefined, 5, "30", -1, 1e9, null, {}, 31]) {
     const { h, q, lobby } = await room(t);
-    expect(q.limitMs === AUTO[q.question.level] && lobby.time === 0, `time=${JSON.stringify(t)} -> ${q.limitMs}`);
+    expect(q.limitMs === AUTO[q.question.level] && lobby.settings.timing === "auto", `time=${JSON.stringify(t)} -> ${q.limitMs}`);
     h.send({ t: "close" });
   }
 });
