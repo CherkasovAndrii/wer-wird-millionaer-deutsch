@@ -53,7 +53,7 @@ h1,h2,h3{line-height:1.2}
 .dialog .actions{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:flex-end;margin-top:1.2rem}
 /* ---- home ---- */
 #home{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;padding:2rem 1rem calc(2rem + var(--safe-b))}
-.logo{width:min(9.5rem,42vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1D3A9E,#0B1A5C 70%);border:4px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 10%}
+.logo{width:min(9.5rem,42vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1D3A9E,#0B1A5C 70%);border:4px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 .8rem}
 body.hc .logo{background:#0B1A5C}
 .logo b{font-size:1.3rem;hyphens:none;-webkit-hyphens:none;word-break:keep-all;line-height:1;font-weight:900;font-style:italic;color:var(--gold);letter-spacing:.02em}
 .logo span{margin-top:.4rem;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:#C9D6FF}
@@ -254,6 +254,8 @@ body.hc .p-info b{color:#8A5A00}
 @media (max-width:1150px){#game{grid-template-columns:1fr 14rem}.ladder li{font-size:1rem}}
 @media (max-width:900px){
   html{font-size:calc(var(--scale) * 16px)}
+  .logo{width:min(9.5rem,46vw);padding:0 .4rem}
+  .logo b{font-size:1.1rem}
   .actions3{grid-template-columns:1fr}
   .action{min-height:0}
   .action.primary-desktop{background:var(--panel);border-color:var(--line);color:var(--text)}

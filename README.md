@@ -2,13 +2,14 @@
 
 # 💶 Wer wird Millionär? — Deutsch-Edition
 
-**A "Who Wants to Be a Millionaire?" style quiz for German learners —
-play solo, or run a Kahoot-like game for a whole classroom on the projector while everyone answers on their phone.**
+**A "Who Wants to Be a Millionaire?" style quiz for German learners.
+Play the classic game alone, or run a whole lesson on the projector while everyone answers on their own phone —
+individually or as one team that votes together.**
 
-[![Live demo](https://img.shields.io/badge/▶_Live_demo-play_now-ffb000?style=for-the-badge)](https://wer-wird-millionaer-production.up.railway.app)
-[![QA report](https://img.shields.io/badge/QA_report-79_checks_passing-4be05a?style=for-the-badge)](docs/QA_REPORT.md)
+[![Live demo](https://img.shields.io/badge/▶_Live_demo-play_now-ffb800?style=for-the-badge)](https://wer-wird-millionaer-production.up.railway.app)
+[![QA report](https://img.shields.io/badge/QA_report-159_checks_passing-16a66a?style=for-the-badge)](docs/QA_REPORT.md)
 
-![Bun](https://img.shields.io/badge/Bun-1.4-000?logo=bun&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-1.x-000?logo=bun&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-server-3178c6?logo=typescript&logoColor=white)
 ![Vanilla JS](https://img.shields.io/badge/Vanilla_JS-no_framework-f7df1e?logo=javascript&logoColor=black)
 ![WebSocket](https://img.shields.io/badge/WebSocket-realtime-6e40c9)
@@ -16,88 +17,107 @@ play solo, or run a Kahoot-like game for a whole classroom on the projector whil
 ![Playwright](https://img.shields.io/badge/Tested_with-Playwright-2ead33?logo=playwright&logoColor=white)
 ![Language](https://img.shields.io/badge/Game_language-Deutsch-dd0000)
 
-<img src="docs/screenshots/menu.jpg" alt="Main menu" width="860">
+<img src="docs/screenshots/menu.jpg" alt="Home screen with three actions: join, create, play alone" width="860">
 
 </div>
 
 ---
 
-## ✨ Highlights
+## ✨ What it does
 
-- 🎯 **166 hand-written questions** across CEFR levels **A1 → C1**: grammar, vocabulary, idioms and prepositions — every one with a short German explanation.
-- 📶 **Four level-based quizzes** (*Bis A2 · Bis B1 · Bis B2 · Bis C1*) that get harder question by question, like the TV show.
-- 👥 **Multiplayer for up to 120 players**: lobby with a 6-digit PIN and QR code, live answer counter, speed-based scoring, leaderboard and podium.
-- 📽️ **Built for the projector**: big type, fullscreen, adjustable font size and keyboard control for the host.
-- 🔌 **Survives real classrooms**: phones that sleep, reload or lose Wi-Fi rejoin automatically with their score; the host can even close the tab and resume.
-- 🪶 **One file, zero frameworks**: the whole app ships as a single ~97 KB Railway Function (server + embedded page).
-- 🧪 **Tested like a product**: protocol, load, network-freeze, browser E2E and layout suites — see the [QA report](docs/QA_REPORT.md).
+- 🎯 **166 reviewed questions, A1 → C1** — grammar, vocabulary, idioms and prepositions, each with a German explanation, the full sentence with the inserted word highlighted and, for meaning questions, a usage example.
+- 🏫 **Built for a real lesson** — the teacher opens a room on the projector, ten (or up to 120) people join by QR code, discuss the explanation after every question and play again in the same room without a new PIN.
+- ⚖️ **Fair by default** — 1,000 points for every correct answer, no matter how fast. No time limit unless you want one. Equal scores share a place.
+- 🤝 **Gemeinsam abstimmen** — optional team mode: everyone votes on their phone, the most popular answer becomes the group's answer, with a runoff for ties.
+- 🔌 **Survives a classroom** — answers are confirmed by the server, phones that lose Wi-Fi or reload rejoin with their answer, the projector can reload mid-game, and late or duplicate events never count twice.
+- 🧩 **Classic single player** — prize ladder, safe levels, 50:50 / phone / audience jokers, a quick mode, a practice mode without elimination and restore after an accidental reload.
+- 🧪 **Tested like a product** — 159 automated checks plus a layout sweep of every question on nine screen sizes; see the [QA report](docs/QA_REPORT.md).
 
 ---
 
 ## 📸 Screenshots
 
-### Multiplayer — projector
+### Teacher on the projector
 
-| Create a room | Lobby with PIN & QR |
+| Create a room (sensible defaults) | Lobby with QR, PIN and players |
 | :---: | :---: |
-| <img src="docs/screenshots/setup.jpg" alt="Room setup: level, number of questions, time per question"> | <img src="docs/screenshots/lobby.jpg" alt="Lobby with PIN, QR code and joined players"> |
-| **Question with live countdown** | **Reveal with answer distribution** |
-| <img src="docs/screenshots/host_question.jpg" alt="Question on the projector"> | <img src="docs/screenshots/host_reveal.jpg" alt="Reveal with counts per answer and explanation"> |
-| **Leaderboard** | **Final podium** |
-| <img src="docs/screenshots/leaderboard.jpg" alt="Leaderboard after a question"> | <img src="docs/screenshots/final.jpg" alt="Final podium"> |
+| <img src="docs/screenshots/setup.jpg" alt="Room setup with defaults: individual, accuracy only, no time limit, 10 questions"> | <img src="docs/screenshots/lobby.jpg" alt="Lobby with QR code, PIN, copy link and player list"> |
+| **Question without a timer — answer counter instead** | **Closing early asks for confirmation** |
+| <img src="docs/screenshots/host_question.jpg" alt="Question on the projector with an answer counter"> | <img src="docs/screenshots/host_confirm.jpg" alt="Confirmation dialog: answers are still missing"> |
+| **Reveal with distribution and explanation** | **Final: podium with shared places, topics, hardest questions** |
+| <img src="docs/screenshots/host_reveal.jpg" alt="Reveal with bars per answer, skipped count and explanation"> | <img src="docs/screenshots/final.jpg" alt="Final screen with podium, category bars, hardest questions and rematch buttons"> |
 
-### Multiplayer — phone
+### Team mode — *Gemeinsam abstimmen*
 
-| Waiting in the lobby | Answering | Result | Final rank |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/phone_lobby.jpg" width="190" alt="Phone lobby"> | <img src="docs/screenshots/phone_question.jpg" width="190" alt="Phone question"> | <img src="docs/screenshots/phone_reveal.jpg" width="190" alt="Phone result"> | <img src="docs/screenshots/phone_final.jpg" width="190" alt="Phone final rank"> |
+| Tie → runoff between the leaders | Group answer vs. correct answer |
+| :---: | :---: |
+| <img src="docs/screenshots/collective_runoff.jpg" alt="Banner 'Gleichstand – Stichwahl zwischen A und B' with C and D dimmed"> | <img src="docs/screenshots/collective_reveal.jpg" alt="Reveal showing 'Eure Antwort' and 'Richtig ist' with vote bars"> |
+
+### Phones
+
+| Home | Lobby & rules | Choose, then confirm | Result | Runoff | Own vote vs. group | Final |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/menu_phone.jpg" width="110" alt="Phone home screen"> | <img src="docs/screenshots/phone_lobby.jpg" width="110" alt="Phone lobby with rules"> | <img src="docs/screenshots/phone_question.jpg" width="110" alt="Phone question with selected answer"> | <img src="docs/screenshots/phone_reveal.jpg" width="110" alt="Phone reveal"> | <img src="docs/screenshots/phone_runoff.jpg" width="110" alt="Phone runoff with only A and B"> | <img src="docs/screenshots/phone_collective.jpg" width="110" alt="Phone shows own vote and group answer separately"> | <img src="docs/screenshots/phone_final.jpg" width="110" alt="Phone final with place and review"> |
 
 ### Single player
 
-<div align="center">
-<img src="docs/screenshots/solo.jpg" alt="Single player with prize ladder and lifelines" width="860">
-</div>
+| Desktop | Phone |
+| :---: | :---: |
+| <img src="docs/screenshots/solo.jpg" alt="Single player with prize ladder" width="620"> | <img src="docs/screenshots/solo_phone.jpg" alt="Single player on a phone" width="200"> |
 
 ---
 
-## 🎮 Game modes
+## 🏫 Running a lesson
 
-### Single player
-- 15 questions from 50 € to **1 MILLION €**, safe levels at **500 €** and **16.000 €**
-- Lifelines: **50:50**, **phone a friend** 📞 and **ask the audience** 👥 (their accuracy drops as questions get harder)
-- Walk away at any time; personal best is saved per quiz
-- Works **offline** — just open `dist/index.html` from disk
+1. **Spiel erstellen** on the laptop. The default is ready to go: *Einzeln · Nur richtige Antworten · Ohne Zeitlimit · 10 Fragen*. Press **F** for fullscreen.
+2. Everyone scans the QR code (the PIN is pre-filled, they only type a name) or opens the site and types the PIN.
+3. **Spiel starten.** Phones show the question; people pick an answer and confirm with **Antwort abgeben**. The projector counts *7 von 10 Antworten*.
+4. The question reveals when everyone has answered — or when you press **Jetzt auflösen** (it tells you how many answers are missing).
+5. Discuss the distribution, the full sentence and the explanation. Continue when the group is ready — nothing advances on its own.
+6. At the end: **Noch eine Runde** (same PIN, same people), **Einstellungen ändern**, **Schwierige Fragen wiederholen** or **Raum schließen**.
 
-### Multiplayer (Kahoot-style)
-1. The host clicks **Mehrspieler-Spiel erstellen** and chooses the **level**, **10 or 15 questions** and the **time per question** (*Auto · 15 · 30 · 45 · 60 · 90 s*).
-2. Players scan the QR code (or open the site and type the PIN) and pick a name.
-3. The question appears on the projector and on every phone; answers are locked on tap.
-4. The question reveals as soon as everyone has answered — or when the timer runs out.
-5. After each question: answer distribution, explanation and leaderboard. At the end: podium with confetti 🎉
+### Room settings
 
-**Scoring:** a correct answer earns between **1000** (instant) and **500** points (last second):
-
-```
-points = round(1000 × (1 − 0.5 × min(1, answer_time / time_limit)))
-```
-
-Each player has one **50:50** joker per game. With *Auto* timing the limit depends on the level: A1/A2 20 s · B1 25 s · B2/C1 30 s.
-
-### Host controls
-
-| Key | Action |
+| Setting | Options |
 | --- | --- |
-| `Enter` | Press the highlighted button (start game, show leaderboard, next question) |
-| `F` | Fullscreen |
-| `+` / `−` | Font size |
-| `A`–`D` | Choose an answer (single player) |
-| Click a name in the lobby | Remove that player |
+| Spielweise | **Einzeln** (everyone for themselves) · **Gemeinsam abstimmen** (one team) |
+| Wertung | **Nur richtige Antworten** (1,000 per correct answer) · **Richtigkeit und Tempo** (500–1,000, the original speed formula) |
+| Zeit pro Frage | **Ohne Zeitlimit** · Automatisch (20–30 s by level) · 15 · 30 · 45 · 60 · 90 s · **+15 s** button during a question (not in speed mode) |
+| Niveau | Rising routes *Bis A2 / B1 / B2 / C1* or a single level *Nur A1 … Nur C1* |
+| Fragen | 5 (warm-up) · 10 · 15 |
+| Themen | All, or any of Grammatik / Wortschatz / Redewendungen / Präpositionen |
+| Rangliste | After every question · every 5 questions · only at the end · off |
+
+Speed scoring needs a timer, so choosing *Ohne Zeitlimit* switches to accuracy (and the screen says why); the server enforces the same rule.
+If the filters leave too few questions, the setup shows *Nur 7 passende Fragen verfügbar* and offers to shorten the round — it never fills up with another level.
+**Fragen ansehen** previews exactly the set that will start; later games in the same room prefer questions that have not been shown yet.
+
+### Scoring
+
+```ts
+function points(correct, scoring, elapsedMs, limitMs) {
+  if (!correct) return 0;
+  if (scoring === "accuracy") return 1000;                       // time is never read
+  const fraction = Math.max(0, Math.min(1, elapsedMs / limitMs)); // speed: needs a valid timer
+  return Math.round(1000 * (1 - 0.5 * fraction));
+}
+```
+
+Places use standard competition ranking — 3000, 3000, 2000 → places **1, 1, 3**. Answers arriving after the deadline are rejected by the server. Each player has one 50:50 joker per game; a skipped question gives 0 and is listed separately in the review.
+
+### Team mode rules (*Gemeinsam abstimmen*)
+
+- One person, one vote per round; the vote is locked once confirmed. Until the round closes everyone only sees how many have voted — not the distribution, not even the teacher.
+- **Plurality wins**: 4 / 3 / 2 / 1 → A, even with less than half of the votes. Abstentions do not count.
+- **Tie** → *Gleichstand – Stichwahl*: one runoff between the leaders only, keeping their original letters, with the full time again. Tie again → the teacher picks the group answer after a discussion (*Gruppenantwort festlegen*). No votes → *Erneut abstimmen* or *Frage überspringen*.
+- Never decided by chance, speed, letter order or correctness. The group scores 1 per correct group answer: *7 von 10 richtig*.
+- Participants are fixed when a question opens: a phone that drops keeps its vote and stays in the denominator; latecomers start with the next question.
 
 ---
 
 ## 📚 Question bank
 
-| Level | Grammar | Vocabulary | Idioms | Prepositions | **Total** |
+| Level | Grammatik | Wortschatz | Redewendungen | Präpositionen | **Total** |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | A1 | 9 | 13 | 7 | 6 | **35** |
 | A2 | 10 | 6 | 5 | 9 | **30** |
@@ -106,15 +126,18 @@ Each player has one **50:50** joker per game. With *Auto* timing the limit depen
 | C1 | 10 | 7 | 10 | 8 | **35** |
 | **Total** | **43** | **43** | **40** | **40** | **166** |
 
-| Quiz | Range | Level mix of the 15 questions |
-| --- | --- | --- |
-| **Bis A2** | A1 → A2 | 8 × A1 · 7 × A2 |
-| **Bis B1** | A1 → B1 | 2 × A1 · 5 × A2 · 8 × B1 |
-| **Bis B2** | A1 → B2 | 2 × A1 · 3 × A2 · 5 × B1 · 5 × B2 |
-| **Bis C1** | A2 → C1 | 2 × A2 · 4 × B1 · 5 × B2 · 4 × C1 |
+Every level has at least 30 questions, so two 15-question games of *Nur B2* (or any other level) run without a repeat.
 
-Questions are drawn at random per game without repeats, consecutive questions avoid the same category, and the four answers are shuffled every time.
-The UI and all content are intentionally **German only** so the game can be shared with any learner group.
+```js
+{"id": "a2-g-05", "level": "A2", "category": "G", "topic": "Perfekt",
+ "instruction": "Ergänze den Satz im Perfekt.",
+ "question": "Er ___ gestern nach Berlin gefahren.",
+ "answers": ["ist", "hat", "war", "wird"], "correctIndex": 0,
+ "completedSentence": "Er **ist** gestern nach Berlin gefahren.",
+ "explanation": "Verben der Bewegung bilden das Perfekt mit sein: ist gefahren.", "example": ""}
+```
+
+IDs are permanent. Answers are shuffled once per question and the correct index is recomputed. `build.py` rejects the build if an ID is duplicated, an answer set is not four distinct non-empty options, a gap question lacks its completed sentence or a meaning question lacks an example — and prints the level × topic report above.
 
 ---
 
@@ -128,37 +151,22 @@ flowchart LR
         H2["📱 Phone"]
         H3["📱 … up to 120"]
     end
-
-    subgraph Railway["Railway Function · Bun"]
+    subgraph Railway["Railway service · Bun · deployed from GitHub"]
         HTTP["HTTP<br/>/ · /health · /qr.svg"]
         WS["WebSocket /ws"]
-        STATE[("Rooms in memory<br/>PIN → players, scores, timer")]
+        STATE[("Rooms in memory<br/>settings · game id · participants<br/>answers / votes · results")]
     end
-
-    P -- "host · start · next · reveal · kick" --> WS
-    H1 & H2 & H3 -- "join · answer · fifty · resume · ping" --> WS
-    WS -- "state (per role)" --> P & H1 & H2 & H3
+    P -- "host · settings · start · reveal · next · decide · again" --> WS
+    H1 & H2 & H3 -- "join · answer {gid, idx, round} · resume · ping" --> WS
+    WS -- "state (per role) · ack" --> P & H1 & H2 & H3
     WS <--> STATE
     P & H1 -- "page + QR code" --> HTTP
 ```
 
-- **Server-authoritative:** the server holds the questions, timer and correct answers; clients only receive what their role may see (players never get the correct index before the reveal).
-- **Single-file deployment:** `build.py` inlines the question bank into the page, compacts it and appends it as a comment to the server code. At start-up the server reads its own file, serves the page and evaluates the question bank — so one Railway Function is the entire app.
-- **Resilience:** 20 s client pings, a 45 s server heartbeat and a 40 s idle timeout detect dead phones; `sessionStorage` keys let players and the host resume after a reload; Wake Lock keeps phone screens on.
-- **Hardening:** strict input validation (PIN, names with control/invisible characters stripped, answer indices), 4 KB message limit, `__proto__`-safe lookups, every handler wrapped in `try/catch`, QR endpoint only accepts `http(s)` URLs.
-
-### WebSocket messages
-
-| From | Type | Purpose |
-| --- | --- | --- |
-| Host | `host` `{quiz, count, time}` | Create a room → `hosted {pin, hostKey}` |
-| Host | `start` · `next {from, idx}` · `reveal` · `end` · `close` · `kick {name}` | Drive the game (stale `next` commands are ignored) |
-| Host | `hostResume {pin, hostKey}` | Take the room back after a reload |
-| Player | `join {pin, name}` → `joined {pid, key}` | Enter a lobby (re-using an offline name takes over that seat) |
-| Player | `answer {i}` · `fifty` | Answer once / use the joker |
-| Player | `resume {pin, pid, key}` | Rejoin after a reload |
-| Both | `sync` · `ping` | Refresh state after standby / keep-alive |
-| Server | `state` · `error {code, msg}` | Role-specific game state · `gone` / `kicked` / validation errors |
+- **One source of truth for the rules.** `src/shared.js` (scoring, ranking, question selection, vote decisions) is inlined into the page and read back by the server at start-up, so single player, server and unit tests use the same code.
+- **Server-authoritative and idempotent.** Every answer carries its game id, question and voting round; the server acknowledges it, returns the stored answer on a repeat and rejects stale or late ones. One result per question, even if the last answer, the host's close and the timer arrive at the same moment.
+- **Resilience.** 20 s client pings, a 45 s server heartbeat and a 40 s idle timeout detect dead phones; `sessionStorage` lets phones and the projector resume; an unconfirmed answer is re-sent only into the same open question.
+- **Hardening.** Strict validation of settings, PIN, names (control/invisible characters stripped) and answers, 4 KB message limit, prototype-safe lookups, every handler in `try/catch`.
 
 ---
 
@@ -166,17 +174,16 @@ flowchart LR
 
 ```
 ├── src/
-│   ├── server-head.ts     # Bun server: HTTP, WebSocket protocol, rooms, scoring, heartbeat
-│   ├── template.html      # The whole UI (single player, host, player) – HTML/CSS/JS
-│   └── questions.js       # Question bank (166 questions) + quiz definitions
-├── dist/                  # Build output (committed, ready to deploy)
-│   ├── server.ts          # Railway Function: server + embedded page
-│   └── index.html         # Standalone page (single player works from file://)
-├── tests/                 # Protocol, time, load, freeze, E2E and layout suites
-├── docs/
-│   ├── QA_REPORT.md       # Full QA report + presentation checklist
-│   └── screenshots/
-├── build.py               # src/ → dist/ (inline, compact, size checks)
+│   ├── server-head.ts     # Bun server: rooms, settings, timing, scoring, voting, rematch, heartbeat
+│   ├── shared.js          # Rules shared by page, server and tests
+│   ├── template.html      # Whole UI: home, setup, projector, phone, single player
+│   └── questions.js       # Question bank (166 objects) + level routes
+├── dist/                  # Build output (committed, deployed)
+│   ├── server.ts          # Server with the page embedded
+│   └── index.html         # Standalone page; single player works offline from file://
+├── tests/                 # unit · protocol · classroom · time · load · freeze · e2e · solo · layout · run-all.sh
+├── docs/QA_REPORT.md      # Acceptance results, defect log, risks, lesson checklist
+├── build.py               # src/ → dist/ with validation and report
 └── package.json
 ```
 
@@ -184,57 +191,54 @@ flowchart LR
 
 ## 🚀 Getting started
 
-**Requirements:** [Bun](https://bun.sh) ≥ 1.1 and Python 3.9+ (only for the build script and browser tests).
+**Requirements:** [Bun](https://bun.sh) ≥ 1.1 and Python 3.9+ (build script and browser tests).
 
 ```bash
 git clone https://github.com/CherkasovAndrii/wer-wird-millionaer-deutsch.git
 cd wer-wird-millionaer-deutsch
-bun install            # installs the qrcode package
-python3 build.py       # src/ → dist/
-bun run start          # http://localhost:3460
+bun install            # qrcode
+bun run dev            # build + start on http://localhost:3460
 ```
 
-Open the URL on a laptop (host) and on a phone in the same network, or use the [live demo](https://wer-wird-millionaer-production.up.railway.app).
+Open the URL on a laptop (projector) and on a phone in the same network, or use the [live demo](https://wer-wird-millionaer-production.up.railway.app).
+The version is shown under *So funktioniert’s* and at `/health`.
 
 ### Deploy to Railway
 
-The app is designed for a **Railway Function** (Bun): create a function service and paste the contents of `dist/server.ts`.
-Railway installs `qrcode` automatically and provides `PORT`. Then generate a public domain.
-
-> Railway Functions store the source base64-encoded with a hard limit of 131,072 characters.
-> `build.py` reports the size and fails above the limit (current build: 129,056).
-> After deploying, check that a **new** deployment appears — an oversized upload can be reported as successful while the old version keeps running.
+Create a service from this GitHub repository. Railway detects Bun from `bun.lock`; set the start command to `bun dist/server.ts` and the health check to `/health`. Every push to `main` deploys automatically, so **don't push during a lesson** — rooms live in memory and a redeploy ends running games.
 
 ---
 
 ## 🧪 Testing
 
-| Suite | Command | Checks |
+```bash
+bash tests/run-all.sh      # build, start a server, run every suite, print a summary
+```
+
+| Suite | File | Checks |
 | --- | --- | ---: |
-| Protocol & security | `bun tests/protocol.test.ts` | 37 |
-| Time per question | `bun tests/time.test.ts` | 7 |
-| Load (120 players, parallel rooms, churn) | `bun tests/load.test.ts` | 6 |
-| Network freeze | `bun tests/freeze.test.ts` | 1 |
-| Browser E2E (Playwright + OpenCV QR decoding) | `python3 tests/e2e.py` | 28 |
-| Layout of every question on 9 screen sizes | `python3 tests/ui_render.py` | sweep |
+| Unit — scoring, ranking, selection, vote decisions | `tests/unit.test.ts` | 18 |
+| Protocol & security | `tests/protocol.test.ts` | 37 |
+| Classroom — acceptance A02–A11, G01–G04 on the protocol | `tests/classroom.test.ts` | 31 |
+| Time limits | `tests/time.test.ts` | 7 |
+| Load — 120 players, parallel rooms, churn | `tests/load.test.ts` | 6 |
+| Network freeze | `tests/freeze.test.ts` | 1 |
+| Browser E2E — projector + phones | `tests/e2e.py` | 44 |
+| Single player | `tests/solo.py` | 15 |
+| Layout sweep — 166 questions × 9 screen sizes | `tests/ui_render.py` | 0 problems |
 
-The tests expect a running server on port 3460 (`bun run start`; override with `BASE=http://host:port`).
-Browser tests need `pip install -r tests/requirements.txt && playwright install chromium` (or set `CHROME=/path/to/chrome`).
-
-**Results on the production build:** all suites green; a full 60-player game and a 120-player room ran live on Railway without errors —
-question broadcast to 120 phones in **182 ms**, reveal after 120 answers in **309 ms**.
-Eight defects were found and fixed along the way, including three critical deployment and crash bugs.
-
-👉 **Read the full [QA report](docs/QA_REPORT.md)** — scope, test inventory, production measurements, defect log, risk register and the presentation checklist.
+Browser suites need `pip install -r tests/requirements.txt && playwright install chromium` (or `CHROME=/path/to/chrome`).
+👉 **Full results, the acceptance table and the lesson checklist are in the [QA report](docs/QA_REPORT.md).**
 
 ---
 
 ## ⚠️ Known limitations
 
-- Rooms live in memory: a server restart or redeploy ends running games.
-- On Railway's free plan the service sleeps when idle — open the site a few minutes before a session.
-- The server runs in US East (~140 ms from Europe); scoring stays fair because latency is equal for all players.
-- Automated browser tests run on Chromium; Safari was checked manually.
+- Rooms live in memory: a restart or redeploy ends running games (start a new room; old scores cannot be restored).
+- On Railway's free plan the service sleeps when idle — open the site a few minutes before the lesson.
+- The server runs in US East (~140 ms from Europe); fair, because latency is the same for everyone.
+- Automated browser runs use Chromium with phone emulation; Safari on iPhone was not tested automatically.
+- Not included: teacher remote on the phone, text-to-speech, importing a teacher's own question set.
 
 ---
 
