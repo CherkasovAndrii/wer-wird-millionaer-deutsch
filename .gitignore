@@ -1,0 +1,7 @@
+node_modules/
+bun.lock
+bun.lockb
+__pycache__/
+*.pyc
+.DS_Store
+.env
