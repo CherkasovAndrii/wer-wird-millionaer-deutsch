@@ -334,6 +334,89 @@ await test("+15 s extends the timer in accuracy mode, ignored in speed mode", as
   closeAll(r2.h, p2);
 });
 
+console.log("\n== Joining a running game ==");
+await test("Join during an open question (individual): may answer it, counted, auto-reveal waits for the newcomer", async () => {
+  const { h, pin } = await room(ACC);
+  const ps = await players(pin, ["Ana", "Ben"]);
+  await start(h, ps);
+  ps[0].send({ t: "answer", i: 0 });
+  await h.wait(m => m.t === "state" && m.answered === 1);
+  const [late] = await players(pin, ["Cleo"]);
+  const lq = await late.waitState("question");
+  expect(lq.participant === true && lq.from === 0 && lq.idx === 0, "newcomer view " + JSON.stringify({ p: lq.participant, from: lq.from }));
+  const hc = await h.wait(m => m.t === "state" && m.participants === 3);
+  expect(hc.players.some((x: any) => x.name === "Cleo"), "host sees newcomer");
+  ps[1].send({ t: "answer", i: 1 });
+  expect(await h.noMessage(m => m.t === "state" && m.phase === "reveal", 500), "revealed without the newcomer");
+  late.send({ t: "answer", gid: lq.gid, idx: 0, round: 1, i: 2 });
+  const ack = await late.wait(m => m.t === "ack");
+  expect(ack.ok === true, "ack " + JSON.stringify(ack));
+  const rv = await h.waitState("reveal");
+  expect(rv.skipped === 0 && rv.counts.reduce((a: number, b: number) => a + b, 0) === 3, JSON.stringify(rv.counts));
+  closeAll(h, ps.concat(late));
+});
+await test("Join after the question closed: starts with the next question, review counts only own questions", async () => {
+  const { h, pin } = await room({ ...ACC, count: 5 });
+  const ps = await players(pin, ["Ana"]);
+  await start(h, ps);
+  ps[0].send({ t: "answer", i: 0 });
+  await h.waitState("reveal");
+  const [late] = await players(pin, ["Dora"]);
+  const lr = await late.waitState("reveal");
+  expect(lr.from === 1 && lr.participant === false && lr.score === 0, "reveal view " + JSON.stringify({ from: lr.from, p: lr.participant }));
+  h.send({ t: "next", from: "reveal", idx: 0 }); await h.waitState("board");
+  h.send({ t: "next", from: "board", idx: 0 });
+  const q2 = await h.wait(m => m.t === "state" && m.phase === "question" && m.idx === 1);
+  expect(q2.participants === 2, "newcomer not a participant of question 2");
+  for (let k = 1; k < 5; k++) {
+    if (k > 1) { h.send({ t: "next", from: "reveal", idx: k - 1 }); await h.waitState("board"); h.send({ t: "next", from: "board", idx: k - 1 }); await h.wait(m => m.t === "state" && m.phase === "question" && m.idx === k); }
+    ps[0].send({ t: "answer", i: 0 }); late.send({ t: "answer", i: 0 });
+    await h.wait(m => m.t === "state" && m.phase === "reveal" && m.idx === k);
+  }
+  h.send({ t: "next", from: "reveal", idx: 4 });
+  const fin = await late.waitState("final");
+  expect(fin.from === 1 && fin.skips === 0 && fin.played === 5, "final " + JSON.stringify({ from: fin.from, skips: fin.skips, played: fin.played }));
+  const hf = await h.waitState("final");
+  expect(hf.board.length === 2, "board " + hf.board.length);
+  closeAll(h, ps.concat(late));
+});
+await test("Join after the game ended: accepted, not on the final board, plays in the rematch", async () => {
+  const { h, pin } = await room({ ...ACC, count: 5 });
+  const ps = await players(pin, ["Ana"]);
+  await start(h, ps);
+  h.send({ t: "end" });
+  await h.waitState("final");
+  const [late] = await players(pin, ["Emil"]);
+  const lf = await late.waitState("final");
+  expect(lf.from === lf.total && lf.total === 5, "from " + lf.from);
+  const hf = await h.wait(m => m.t === "state" && m.phase === "final" && m.players.length === 2);
+  expect(hf.board.every((b: any) => b.name !== "Emil"), "newcomer on final board");
+  h.send({ t: "again" });
+  const lob = await late.waitState("lobby");
+  expect(lob.from === 0, "from reset");
+  h.send({ t: "start" });
+  const q = await late.waitState("question");
+  expect(q.participant === true, "plays rematch");
+  closeAll(h, ps.concat(late));
+});
+await test("Join during a collective vote: waits for the next question, then votes", async () => {
+  const { h, pin } = await room({ ...ACC, mode: "collective" });
+  const ps = await players(pin, ["Ana", "Ben"]);
+  const q = await start(h, ps);
+  const [late] = await players(pin, ["Finn"]);
+  const lq = await late.waitState("question");
+  expect(lq.participant === false && lq.from === 1, "collective newcomer " + JSON.stringify({ p: lq.participant, from: lq.from }));
+  late.send({ t: "answer", gid: q.gid, idx: 0, round: 1, i: 0 });
+  const ack = await late.wait(m => m.t === "ack");
+  expect(ack.ok === false && ack.reason === "next", "ack " + JSON.stringify(ack));
+  ps.forEach(p => p.send({ t: "answer", i: 1 }));
+  await h.waitState("reveal");
+  h.send({ t: "next", from: "reveal", idx: 0 });
+  const q2 = await h.wait(m => m.t === "state" && m.phase === "question" && m.idx === 1);
+  expect(q2.participants === 3, "participants " + q2.participants);
+  closeAll(h, ps.concat(late));
+});
+
 console.log("\n== Collective voting ==");
 const COLL = { ...ACC, mode: "collective" };
 async function collRoom(n: number) {

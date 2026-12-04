@@ -172,7 +172,16 @@ body.hc .ladder li{color:#8A5A00}
 .host-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .host-bar .info{font-size:1.2rem;font-weight:800}
 .host-bar .count{font-size:1.4rem;font-weight:900;text-align:right}
-.host-tools{display:flex;gap:.4rem}
+.host-tools{display:flex;gap:.4rem;align-items:center}
+.join-chip{display:inline-flex;align-items:center;gap:.5rem;background:#fff;color:#111;border:2px solid var(--gold);border-radius:12px;padding:.2rem .7rem .2rem .2rem;font:inherit;font-weight:900;font-size:1.45rem;cursor:pointer;line-height:1.1;text-align:left}
+.join-chip img{width:3.4rem;height:3.4rem;display:block}
+.join-chip small{display:block;font-size:.75rem;font-weight:700;color:#444}
+.join-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#hLobby .join-chip,.join-chip:not([data-ready]){display:none}
+.join-big{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.join-big .qr{background:#fff;padding:.7rem;border-radius:14px;width:min(24rem,52vh,70vw)}
+.join-big .qr img{width:100%;display:block;aspect-ratio:1}
+.join-big .pin{font-size:3.6rem}
 .lobby{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:start}
 .join-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.25rem;text-align:center;display:flex;flex-direction:column;gap:.6rem;align-items:center}
 .join-card .qr{background:#fff;padding:.6rem;border-radius:12px;width:min(17rem,60vw)}
@@ -225,6 +234,8 @@ body.hc .big-score{color:#8A5A00}
 .p-btn{display:flex;align-items:center;gap:.6rem;min-height:3.6rem;padding:.7rem 1rem;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:1.15rem;font-weight:700;text-align:left;width:100%}
 .p-btn .l{color:var(--gold);font-weight:900;flex:none;width:1.6rem}
 body.hc .p-btn .l{color:#8A5A00}
+#pRAns .p-btn{flex-wrap:wrap;row-gap:.2rem}
+#pRAns .p-btn .tx{flex:1 1 9rem;min-width:0}
 .p-btn .mk{margin-left:auto;font-size:.85rem;font-weight:800;flex:none}
 .p-btn.sel{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
 .p-btn.right{border-color:var(--ok);background:var(--ok);color:var(--ok-ink)}
@@ -654,11 +665,12 @@ setContrast(!!store.get("wwm_hc"));
 function toggleFullscreen() { try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {} }
 document.addEventListener("click", e => {
   const z = e.target.closest("[data-zoom]"); if (z) { setScale(scale + 0.1 * (+z.dataset.zoom)); return; }
+  if (e.target.closest("[data-join]")) { openJoinOverlay(); return; }
   if (e.target.closest("[data-fs]")) { toggleFullscreen(); return; }
   if (e.target.closest("[data-contrast]")) { setContrast(!document.body.classList.contains("hc")); return; }
 });
 // host toolbar (font size, contrast, fullscreen) on every host view
-$$("[data-tools]").forEach(el => { el.innerHTML = `<button class="icon-btn" data-zoom="-1" aria-label="Schrift kleiner">A−</button><button class="icon-btn" data-zoom="1" aria-label="Schrift größer">A+</button><button class="icon-btn" data-contrast aria-label="Hoher Kontrast">${icon("contrast")}</button><button class="icon-btn" data-fs aria-label="Vollbild">${icon("max")}</button>`; });
+$$("[data-tools]").forEach(el => { el.innerHTML = `<button class="join-chip" data-join aria-label="Neue Spieler: QR-Code und PIN groß zeigen"><img alt=""><span><small>Mitspielen · PIN</small><span class="num" data-joinpin></span></span></button><button class="icon-btn" data-zoom="-1" aria-label="Schrift kleiner">A−</button><button class="icon-btn" data-zoom="1" aria-label="Schrift größer">A+</button><button class="icon-btn" data-contrast aria-label="Hoher Kontrast">${icon("contrast")}</button><button class="icon-btn" data-fs aria-label="Vollbild">${icon("max")}</button>`; });
 
 // ----- sound -----
 let muted = !!store.get("wwm_muted"), actx = null;
@@ -1043,6 +1055,8 @@ function renderHost(st) {
   const key = st.gid + ":" + st.phase + ":" + st.idx + ":" + (st.round || 1);
   const first = MP.lastKey !== key;
   MP.lastKey = key;
+  updateJoinChips(st);
+  noteJoiners(st);
   if (st.phase === "lobby") renderLobby(st, first);
   else if (["question", "reveal", "decide", "empty"].includes(st.phase)) renderHostQuestion(st, first);
   else if (st.phase === "board") {
@@ -1077,6 +1091,35 @@ function renderLobby(st, first) {
   if (first) announce("Lobby geöffnet. PIN " + st.pin.split("").join(" "));
 }
 function answerTile(q, i) { return `<div class="hex ans" data-i="${i}"><span class="in"><span class="l">${LETTERS[i]}:</span><span class="tx">${esc(q.answers[i])}</span></span></div>`; }
+// ----- joining a running game: PIN/QR stays reachable on the projector -----
+const joinUrl = pin => location.origin + "/?pin=" + pin;
+const pinText = pin => pin.slice(0, 3) + " " + pin.slice(3);
+function updateJoinChips(st) {
+  if (MP.chipPin === st.pin) return;
+  MP.chipPin = st.pin;
+  $$("[data-join]").forEach(b => { b.querySelector("img").src = qrSrc(joinUrl(st.pin)); b.querySelector("[data-joinpin]").textContent = pinText(st.pin); b.setAttribute("data-ready", ""); });
+}
+function joinRuleText(st) {
+  if (st.phase === "final") return "Wer jetzt beitritt, spielt ab der nächsten Runde mit.";
+  if (st.settings.mode === "collective") return "Neue Spieler stimmen ab der nächsten Frage mit ab.";
+  return st.phase === "question" ? "Neue Spieler können die aktuelle Frage noch beantworten. Sie starten mit 0 Punkten." : "Neue Spieler steigen mit der nächsten Frage ein. Sie starten mit 0 Punkten.";
+}
+function openJoinOverlay() {
+  const st = MP.st; if (!st || !st.pin) return;
+  openModal(`<div class="join-big"><h2 id="dlgTitle">Jetzt mitspielen</h2><div>Öffnet <b>${esc(location.host)}</b> und gebt die PIN ein:</div><div class="pin num">${pinText(st.pin)}</div><div class="qr"><img src="${qrSrc(joinUrl(st.pin))}" alt="QR-Code zum Beitreten"></div><div class="muted" id="joinRule">${esc(joinRuleText(st))}</div><div class="actions"><button class="btn primary" id="joinOk" data-autofocus>Zurück zum Spiel</button></div></div>`);
+  $("#joinOk").onclick = closeModal;
+}
+function noteJoiners(st) {
+  const names = st.players.map(p => p.name);
+  if (MP.knownPin !== st.pin || !MP.known) { MP.knownPin = st.pin; MP.known = new Set(names); return; }
+  const fresh = names.filter(n => !MP.known.has(n));
+  names.forEach(n => MP.known.add(n));
+  if (!fresh.length || st.phase === "lobby") return;
+  const t = fresh.length === 1 ? `${fresh[0]} ist eingestiegen` : `${fresh.length} Personen sind eingestiegen`;
+  toast(t); announce(t);
+  const rule = $("#joinRule"); if (rule) rule.textContent = joinRuleText(st);
+}
+
 function renderHostQuestion(st, first) {
   sub("host", "hQuestion");
   const q = st.question, coll = st.settings.mode === "collective";
@@ -1325,7 +1368,11 @@ function renderPlayer(st) {
     $("#pRInfo").textContent = `Frage ${st.idx + 1} / ${st.total}`;
     $("#pRScore").textContent = coll ? `Team: ${st.groupScore}/${st.played}` : num(st.score) + " P";
     let info = "";
-    if (coll) {
+    const fresh = st.from > st.idx; // joined after this question had closed
+    if (fresh) {
+      r.className = "p-big neutral"; r.innerHTML = "Willkommen im Spiel!<small>Du steigst mit der nächsten Frage ein.</small>";
+      info = coll ? `Gemeinsam bisher: <b>${st.groupScore} von ${st.played}</b> richtig` : "Du startest mit 0 Punkten.";
+    } else if (coll) {
       const g = st.group, mine = st.vote;
       if (g.choice === null) { r.className = "p-big neutral"; r.innerHTML = "Frage übersprungen<small>0 Punkte für die Gruppe</small>"; }
       else if (g.correct) { r.className = "p-big ok"; r.innerHTML = `✔ Eure Antwort ist richtig<small>${LETTERS[g.choice]}: ${esc(q.answers[g.choice])}</small>`; }
@@ -1344,19 +1391,29 @@ function renderPlayer(st) {
     const mine = coll ? st.vote : st.answer;
     $("#pRAns").innerHTML = [0, 1, 2, 3].filter(i => i === st.correct || i === mine || (coll && i === st.group.choice)).map(i => `<div class="p-btn ${i === st.correct ? "right" : "wrong"}"><span class="l">${LETTERS[i]}</span><span class="tx">${esc(q.answers[i])}</span><span class="mk">${[i === st.correct ? "✓ richtig" : "✗", i === mine ? (coll ? "deine Stimme" : "deine Antwort") : "", coll && i === st.group.choice ? "Gruppe" : ""].filter(Boolean).join(" · ")}</span></div>`).join("");
     $("#pExpl").innerHTML = `${st.completed ? `<div>${rich(st.completed)}</div>` : ""}<div>${esc(st.expl)}</div>${st.example ? `<div class="ex">Beispiel: ${esc(st.example)}</div>` : ""}`;
-    if (first) { const good = coll ? st.group.correct : st.answer === st.correct; good ? sfx.correct() : sfx.wrong(); announce(r.textContent); }
+    if (first && !fresh) { const good = coll ? st.group.correct : st.answer === st.correct; good ? sfx.correct() : sfx.wrong(); }
+    if (first) announce(r.textContent);
   } else if (st.phase === "board") {
     sub("player", "pBoard");
-    $("#pRank").innerHTML = st.rank ? `Platz ${st.rank}<small>von ${st.count} · ${num(st.score)} Punkte</small>` : `${num(st.score)} Punkte`;
+    $("#pRank").innerHTML = st.from > st.idx ? `Willkommen, ${esc(st.name)}!<small>Du steigst mit der nächsten Frage ein.</small>`
+      : st.rank ? `Platz ${st.rank}<small>von ${st.count} · ${num(st.score)} Punkte</small>` : `${num(st.score)} Punkte`;
   } else if (st.phase === "final") {
     sub("player", "pFinal");
+    const since = st.from > 0 && st.from < st.total ? ` · eingestiegen bei Frage ${st.from + 1}` : "";
+    if (st.from >= st.total && st.total > 0) {
+      $("#pFinalRank").innerHTML = `Du bist dabei!<small>Diese Runde ist schon vorbei.</small>`;
+      $("#pFinalInfo").innerHTML = "Warte auf die nächste Runde – schau auf den Beamer.";
+      $("#pReviewBtn").classList.add("hidden");
+      if (first) announce("Du bist dabei. Warte auf die nächste Runde.");
+      return;
+    }
     if (coll) {
       $("#pFinalRank").innerHTML = `Gemeinsam: ${st.groupScore} von ${st.played}<small>richtig beantwortet</small>`;
-      $("#pFinalInfo").innerHTML = `Deine Stimmen: <b>${st.myRight} von ${st.myVotes}</b> richtig.`;
+      $("#pFinalInfo").innerHTML = `Deine Stimmen: <b>${st.myRight} von ${st.myVotes}</b> richtig${since}.`;
     } else {
       const medal = st.rank ? (["🥇", "🥈", "🥉"][st.rank - 1] || "🏁") + " Platz " + st.rank : "Geschafft!";
       $("#pFinalRank").innerHTML = `${medal}<small>${st.rank ? "von " + st.count : ""}</small>`;
-      $("#pFinalInfo").innerHTML = `<b>${st.correctCount} von ${st.played}</b> richtig · ${st.skips} ohne Antwort · <b>${num(st.score)}</b> Punkte`;
+      $("#pFinalInfo").innerHTML = `<b>${st.correctCount} von ${Math.max(0, st.played - st.from)}</b> richtig · ${st.skips} ohne Antwort · <b>${num(st.score)}</b> Punkte${since}`;
     }
     $("#pReviewBtn").classList.toggle("hidden", !st.review.length);
     $("#pReviewBtn").textContent = `Fehler ansehen (${st.review.length})`;
@@ -1435,6 +1492,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "+" || e.key === "=") { setScale(scale + 0.1); return; }
   if (e.key === "-" || e.key === "_") { setScale(scale - 0.1); return; }
   if (visible("host")) {
+    if ((e.key === "j" || e.key === "J") && MP.st && MP.st.phase !== "lobby") { e.preventDefault(); openJoinOverlay(); return; }
     if (e.key === "Enter" && !onControl) { const b = $$("#host [data-view]:not(.hidden) [data-primary]").find(x => !x.disabled && x.offsetParent); if (b) { e.preventDefault(); b.click(); } }
     return;
   }

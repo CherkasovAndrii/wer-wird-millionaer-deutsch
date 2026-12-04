@@ -13,7 +13,7 @@ const { CATS, QUESTIONS, QUIZZES, BUILD } = L;
 type Mode = "individual" | "collective";
 type Settings = { mode: Mode; scoring: "accuracy" | "speed"; timing: "none" | "auto" | "fixed"; seconds: number; route: string; count: number; topics: string[]; board: "each" | "five" | "end" | "off" };
 type Player = { id: string; key: string; name: string; score: number; ws: any; online: boolean; joined: number; answer: number | null; answerMs: number; gained: number;
-  fiftyUsed: boolean; removed: number[]; correct: number; skips: number; log: any[] };
+  fiftyUsed: boolean; removed: number[]; correct: number; skips: number; log: any[]; from: number };
 type Room = { pin: string; hostKey: string; host: any; settings: Settings; gid: number; qs: any[]; avail: any; repeat: boolean; phase: string; idx: number; round: number;
   allowed: number[]; qStart: number; deadline: number | null; limitMs: number | null; timer: any; last: number; players: Map<string, Player>; participants: Set<string>;
   votes: Map<string, number>; round1: any; leaders: number[]; results: any[]; groupScore: number; shown: Set<string> };
@@ -65,6 +65,13 @@ function limitFor(r: Room): number | null {
   const s = r.settings;
   if (s.timing === "none") return null;
   return s.timing === "fixed" ? s.seconds * 1000 : AUTO[r.qs[r.idx].level] || 25000;
+}
+// Index of the first question a newly joined player takes part in.
+function entryIdx(r: Room): number {
+  if (r.phase === "lobby") return 0;
+  if (r.phase === "question" && r.settings.mode === "individual") return r.idx;
+  if (r.phase === "final") return r.qs.length;
+  return r.idx + 1;
 }
 function onlineIds(r: Room): string[] { return [...r.players.values()].filter(p => p.online).map(p => p.id); }
 
@@ -182,7 +189,7 @@ function liveRound(r: Room, v: any) {
 
 function hostView(r: Room, ranked?: any[]) {
   const ps = [...r.players.values()];
-  const v: any = { ...common(r), role: "host", players: ps.map(p => ({ name: p.name, online: p.online })), online: ps.filter(p => p.online).length };
+  const v: any = { ...common(r), role: "host", players: ps.map(p => ({ name: p.name, online: p.online, from: p.from || 0 })), online: ps.filter(p => p.online).length };
   if (r.phase === "lobby") {
     v.avail = { ok: r.avail.ok, fit: r.avail.fit, total: r.avail.total };
     v.preview = r.qs.map(q => ({ q: q.question, level: q.level, category: CATS[q.category], answer: q.answers[q.correct] }));
@@ -208,7 +215,8 @@ function hostView(r: Room, ranked?: any[]) {
   }
   if (r.phase === "board" || r.phase === "final") {
     ranked = ranked || L.rankPlayers(ps);
-    v.board = ranked.map((p: any) => ({ name: p.name, score: p.score, gained: p.gained, place: p.place, correct: p.correct, skips: p.skips, online: p.online }));
+    // someone who joined after the last question has not played yet and waits for the next round
+    v.board = ranked.filter((p: any) => (p.from || 0) < r.qs.length).map((p: any) => ({ name: p.name, score: p.score, gained: p.gained, place: p.place, correct: p.correct, skips: p.skips, online: p.online }));
   }
   if (r.phase === "final") {
     v.hardest = hardest(r); v.categories = categoryStats(r); v.hardCount = hardIds(r).length;
@@ -218,7 +226,7 @@ function hostView(r: Room, ranked?: any[]) {
 }
 
 function playerView(r: Room, p: Player, ranked?: any[]) {
-  const v: any = { ...common(r), role: "player", name: p.name, score: p.score, count: r.players.size, fiftyUsed: p.fiftyUsed };
+  const v: any = { ...common(r), role: "player", name: p.name, score: p.score, count: r.players.size, fiftyUsed: p.fiftyUsed, from: p.from || 0 };
   if (r.settings.mode === "individual" && r.settings.board !== "off" && r.phase !== "lobby") {
     ranked = ranked || L.rankPlayers([...r.players.values()]);
     v.rank = ranked.find((x: any) => x.id === p.id)?.place;
@@ -271,7 +279,7 @@ function resetForGame(r: Room) {
   clearTimeout(r.timer); r.timer = null;
   r.gid++; r.phase = "lobby"; r.idx = 0; r.round = 1; r.results = []; r.groupScore = 0; r.participants = new Set(); r.votes = new Map(); r.round1 = null; r.leaders = [];
   r.deadline = null; r.limitMs = null;
-  for (const p of r.players.values()) Object.assign(p, { score: 0, answer: null, answerMs: 0, gained: 0, fiftyUsed: false, removed: [], correct: 0, skips: 0, log: [] });
+  for (const p of r.players.values()) Object.assign(p, { score: 0, answer: null, answerMs: 0, gained: 0, fiftyUsed: false, removed: [], correct: 0, skips: 0, log: [], from: 0 });
 }
 function closeRoom(r: Room, msg: string) {
   clearTimeout(r.timer);
@@ -339,7 +347,6 @@ function handle(ws: any, raw: any) {
   if (m.t === "join") {
     const r = rooms.get(String(m.pin || "").replace(/\D/g, ""));
     if (!r) return send(ws, { t: "error", code: "pin", msg: "Kein Spiel mit dieser PIN gefunden." });
-    if (r.phase === "final") return send(ws, { t: "error", code: "pin", msg: "Dieses Spiel ist schon beendet." });
     const name = cleanName(m.name);
     if (!name) return send(ws, { t: "error", code: "name", msg: "Bitte gib einen Namen ein." });
     const same = [...r.players.values()].find(p => p.name.toLowerCase() === name.toLowerCase());
@@ -351,7 +358,7 @@ function handle(ws: any, raw: any) {
     }
     if (r.players.size >= MAX_PLAYERS) return send(ws, { t: "error", code: "full", msg: "Das Spiel ist voll." });
     const p: Player = { id: rid(), key: rid(), name, score: 0, ws, online: true, joined: Date.now(), answer: null, answerMs: 0, gained: 0, fiftyUsed: false, removed: [],
-      correct: 0, skips: 0, log: [] };
+      correct: 0, skips: 0, log: [], from: entryIdx(r) };
     r.players.set(p.id, p);
     attach(r, p, ws);
     r.last = Date.now();

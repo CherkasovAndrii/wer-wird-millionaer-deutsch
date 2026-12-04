@@ -7,7 +7,7 @@ Play the classic game alone, or run a whole lesson on the projector while everyo
 individually or as one team that votes together.**
 
 [![Live demo](https://img.shields.io/badge/▶_Live_demo-play_now-ffb800?style=for-the-badge)](https://wer-wird-millionaer-production.up.railway.app)
-[![QA report](https://img.shields.io/badge/QA_report-159_checks_passing-16a66a?style=for-the-badge)](docs/QA_REPORT.md)
+[![QA report](https://img.shields.io/badge/QA_report-170_checks_passing-16a66a?style=for-the-badge)](docs/QA_REPORT.md)
 
 ![Bun](https://img.shields.io/badge/Bun-1.x-000?logo=bun&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-server-3178c6?logo=typescript&logoColor=white)
@@ -28,10 +28,11 @@ individually or as one team that votes together.**
 - 🎯 **166 reviewed questions, A1 → C1** — grammar, vocabulary, idioms and prepositions, each with a German explanation, the full sentence with the inserted word highlighted and, for meaning questions, a usage example.
 - 🏫 **Built for a real lesson** — the teacher opens a room on the projector, ten (or up to 120) people join by QR code, discuss the explanation after every question and play again in the same room without a new PIN.
 - ⚖️ **Fair by default** — 1,000 points for every correct answer, no matter how fast. No time limit unless you want one. Equal scores share a place.
+- 🚪 **Join any time** — the projector keeps a small QR + PIN in the corner during the whole game (press **J** for a big one). Latecomers join by QR or PIN, start with 0 points and play from the current or next question.
 - 🤝 **Gemeinsam abstimmen** — optional team mode: everyone votes on their phone, the most popular answer becomes the group's answer, with a runoff for ties.
 - 🔌 **Survives a classroom** — answers are confirmed by the server, phones that lose Wi-Fi or reload rejoin with their answer, the projector can reload mid-game, and late or duplicate events never count twice.
 - 🧩 **Classic single player** — prize ladder, safe levels, 50:50 / phone / audience jokers, a quick mode, a practice mode without elimination and restore after an accidental reload.
-- 🧪 **Tested like a product** — 159 automated checks plus a layout sweep of every question on nine screen sizes; see the [QA report](docs/QA_REPORT.md).
+- 🧪 **Tested like a product** — 170 automated checks plus a layout sweep of every question on nine screen sizes; see the [QA report](docs/QA_REPORT.md).
 
 ---
 
@@ -44,6 +45,8 @@ individually or as one team that votes together.**
 | <img src="docs/screenshots/setup.jpg" alt="Room setup with defaults: individual, accuracy only, no time limit, 10 questions"> | <img src="docs/screenshots/lobby.jpg" alt="Lobby with QR code, PIN, copy link and player list"> |
 | **Question without a timer — answer counter instead** | **Closing early asks for confirmation** |
 | <img src="docs/screenshots/host_question.jpg" alt="Question on the projector with an answer counter"> | <img src="docs/screenshots/host_confirm.jpg" alt="Confirmation dialog: answers are still missing"> |
+| **Latecomers: press J for a big QR + PIN** | |
+| <img src="docs/screenshots/join_running.jpg" alt="Overlay 'Jetzt mitspielen' with large PIN and QR code during a running question"> | |
 | **Reveal with distribution and explanation** | **Final: podium with shared places, topics, hardest questions** |
 | <img src="docs/screenshots/host_reveal.jpg" alt="Reveal with bars per answer, skipped count and explanation"> | <img src="docs/screenshots/final.jpg" alt="Final screen with podium, category bars, hardest questions and rematch buttons"> |
 
@@ -73,8 +76,9 @@ individually or as one team that votes together.**
 2. Everyone scans the QR code (the PIN is pre-filled, they only type a name) or opens the site and types the PIN.
 3. **Spiel starten.** Phones show the question; people pick an answer and confirm with **Antwort abgeben**. The projector counts *7 von 10 Antworten*.
 4. The question reveals when everyone has answered — or when you press **Jetzt auflösen** (it tells you how many answers are missing).
-5. Discuss the distribution, the full sentence and the explanation. Continue when the group is ready — nothing advances on its own.
-6. At the end: **Noch eine Runde** (same PIN, same people), **Einstellungen ändern**, **Schwierige Fragen wiederholen** or **Raum schließen**.
+5. Someone comes late? They scan the small QR in the corner or type the PIN — or press **J** for a large QR. The projector shows *Nora ist eingestiegen*.
+6. Discuss the distribution, the full sentence and the explanation. Continue when the group is ready — nothing advances on its own.
+7. At the end: **Noch eine Runde** (same PIN, same people), **Einstellungen ändern**, **Schwierige Fragen wiederholen** or **Raum schließen**.
 
 ### Room settings
 
@@ -112,6 +116,17 @@ Places use standard competition ranking — 3000, 3000, 2000 → places **1, 1, 
 - **Tie** → *Gleichstand – Stichwahl*: one runoff between the leaders only, keeping their original letters, with the full time again. Tie again → the teacher picks the group answer after a discussion (*Gruppenantwort festlegen*). No votes → *Erneut abstimmen* or *Frage überspringen*.
 - Never decided by chance, speed, letter order or correctness. The group scores 1 per correct group answer: *7 von 10 richtig*.
 - Participants are fixed when a question opens: a phone that drops keeps its vote and stays in the denominator; latecomers start with the next question.
+
+### Joining a running game
+
+| Joined while … | What happens |
+| --- | --- |
+| a question is open (*Einzeln*) | May still answer this question; the projector counter grows to include them |
+| a question is open (*Gemeinsam*) | Votes from the next question on (the group was fixed when the vote opened) |
+| a reveal, leaderboard or tie decision is shown | Phone says *Du steigst mit der nächsten Frage ein* |
+| the final screen is shown | Not on the podium; plays in *Noch eine Runde* |
+
+Latecomers start with 0 points; their review counts only the questions they took part in. A phone that disconnects rejoins under the same name with its score.
 
 ---
 
@@ -219,11 +234,11 @@ bash tests/run-all.sh      # build, start a server, run every suite, print a sum
 | --- | --- | ---: |
 | Unit — scoring, ranking, selection, vote decisions | `tests/unit.test.ts` | 18 |
 | Protocol & security | `tests/protocol.test.ts` | 37 |
-| Classroom — acceptance A02–A11, G01–G04 on the protocol | `tests/classroom.test.ts` | 31 |
+| Classroom — acceptance A02–A11, G01–G04, joining a running game | `tests/classroom.test.ts` | 35 |
 | Time limits | `tests/time.test.ts` | 7 |
 | Load — 120 players, parallel rooms, churn | `tests/load.test.ts` | 6 |
 | Network freeze | `tests/freeze.test.ts` | 1 |
-| Browser E2E — projector + phones | `tests/e2e.py` | 44 |
+| Browser E2E — projector + phones | `tests/e2e.py` | 51 |
 | Single player | `tests/solo.py` | 15 |
 | Layout sweep — 166 questions × 9 screen sizes | `tests/ui_render.py` | 0 problems |
 

@@ -270,7 +270,7 @@ await test("Full game (10 questions) to the final: leaderboard sorted, scores co
   const fin = await h.waitState("final");
   expect(fin.board.length === 3 && fin.board[0].score === Math.max(...sums), "final wrong");
   for (const p of ps) { const f = await p.waitState("final"); expect(f.rank >= 1 && f.rank <= 3, "rank"); }
-  const { p, r } = await join(pin, "TooLate"); expect(r.t === "error" && /beendet/.test(r.msg), "joining after the final is possible"); p.close();
+  const { p, r } = await join(pin, "Later"); expect(r.t === "joined", "joining after the final (for the next round) refused: " + JSON.stringify(r)); p.close();
   h.send({ t: "close" }); ps.forEach(p => p.close()); h.close();
 });
 await test("All 4 levels × 10/15 questions: correct level progression, no duplicate questions", async () => {
